@@ -192,7 +192,7 @@ let ready=false;
 function plateTex(bg){const c=document.createElement('canvas');c.width=520;c.height=112;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,520,112);g.fillStyle='#1d4fb8';g.fillRect(0,0,46,112);g.fillStyle='#fff';g.font='700 22px sans-serif';g.textAlign='center';g.fillText('UK',23,92);g.fillStyle='#111';g.font='700 78px sans-serif';g.fillText('GT86 H8R',282,86);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;return t}
 
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('gt86.glb',g=>{
+const onModel=g=>{
  const root=g.scene;root.scale.setScalar(0.1);root.rotation.y=Math.PI/2;root.position.x=0.13;car.add(root);root.updateMatrixWorld(true);
  const N=n=>root.getObjectByName(n);
  const WIN=new Set(['Plane017','Plane019','Plane020']),TAIL=new Set(['Plane021','Plane023']);
@@ -223,8 +223,10 @@ loader.load('gt86.glb',g=>{
   oem.push({pivot,front:c.x>0,side:Math.sign(c.z),c})}
  if(oem.length===4){FX=Math.max(...oem.map(o=>o.c.x));RX=Math.min(...oem.map(o=>o.c.x));TW=oem.reduce((s,o)=>s+Math.abs(o.c.z),0)/4}
  buildParts();ready=true;$('msg')?.remove();apply('*');
-},e=>{const m=$('msg');if(m&&e.total)m.textContent=`Loading the car… ${(e.loaded/1048576).toFixed(1)} of ${(e.total/1048576).toFixed(1)} MB`;else if(m)m.textContent=`Loading the car… ${(e.loaded/1048576).toFixed(1)} MB`},
-()=>{const m=$('msg');if(m)m.textContent='The car model could not be loaded. Check your connection and refresh.'});
+};
+const prog=e=>{const m=$('msg');if(m&&e.total)m.textContent=`Loading the car… ${(e.loaded/1048576).toFixed(1)} of ${(e.total/1048576).toFixed(1)} MB`;else if(m)m.textContent=`Loading the car… ${(e.loaded/1048576).toFixed(1)} MB`};
+const fail=()=>{const m=$('msg');if(m)m.textContent='The car model could not be loaded. Check your connection and refresh.'};
+loader.load('gt86.glb',onModel,prog,()=>import('./gt86-glb.js').then(x=>{const b=Uint8Array.from(atob(x.default),c=>c.charCodeAt(0));loader.parse(b.buffer,'',onModel,fail)}).catch(fail));
 
 function buildParts(){
  for(const z of[-1,1]){
